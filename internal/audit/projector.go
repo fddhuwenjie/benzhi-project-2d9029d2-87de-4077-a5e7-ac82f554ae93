@@ -68,7 +68,7 @@ func Timeline(events []domain.AuditEvent) []TimelineEntry {
 		entries = append(entries, TimelineEntry{
 			EventID: event.EventID, Title: title, Description: description, Actor: event.Actor,
 			RequestID: event.RequestID, FromStatus: event.FromStatus, ToStatus: event.ToStatus,
-			Revision: event.Revision, OccurredAt: event.OccurredAt, Details: event.Details,
+			Revision: event.Revision, OccurredAt: event.OccurredAt, Details: cloneDetails(event.Details),
 		})
 	}
 	sort.SliceStable(entries, func(i, j int) bool {
@@ -149,4 +149,15 @@ func duePriority(due time.Time) string {
 		return "high"
 	}
 	return "normal"
+}
+
+func cloneDetails(details map[string]string) map[string]string {
+	if details == nil {
+		return nil
+	}
+	result := make(map[string]string, len(details))
+	for key, value := range details {
+		result[key] = value
+	}
+	return result
 }

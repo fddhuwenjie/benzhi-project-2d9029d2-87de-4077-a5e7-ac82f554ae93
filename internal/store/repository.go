@@ -83,7 +83,12 @@ func (r *Repository) Events(roundID string) ([]domain.AuditEvent, error) {
 	if _, ok := r.rounds[roundID]; !ok {
 		return nil, domain.ErrNotFound
 	}
-	result := append([]domain.AuditEvent(nil), r.events[roundID]...)
+	stored := r.events[roundID]
+	result := make([]domain.AuditEvent, len(stored))
+	for i, event := range stored {
+		event.Details = cloneDetails(event.Details)
+		result[i] = event
+	}
 	return result, nil
 }
 
@@ -188,6 +193,17 @@ func cloneRound(round *domain.ProficiencyRound) *domain.ProficiencyRound {
 	var result domain.ProficiencyRound
 	_ = json.Unmarshal(payload, &result)
 	return &result
+}
+
+func cloneDetails(details map[string]string) map[string]string {
+	if details == nil {
+		return nil
+	}
+	result := make(map[string]string, len(details))
+	for key, value := range details {
+		result[key] = value
+	}
+	return result
 }
 
 func idempotencyKey(roundID, requestID string) string {
