@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -314,11 +315,12 @@ func stableRequestSuffix(requestID string) string {
 		return '-'
 	}, requestID)
 	clean = strings.Trim(clean, "-")
-	if len(clean) > 48 {
-		clean = clean[:48]
-	}
 	if clean == "" {
 		return randomID("request")
+	}
+	if len(clean) > 48 {
+		digest := sha256.Sum256([]byte(requestID))
+		clean = clean[:40] + "-" + hex.EncodeToString(digest[:])[:7]
 	}
 	return clean
 }
