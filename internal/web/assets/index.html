@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验室能力验证偏差闭环工作台</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">PT</div>
+    <div><h1>能力验证偏差闭环工作台</h1><p>质量控制 / 处置与复核</p></div>
+    <div class="connection" id="connection"><span></span>服务连接正常</div>
+  </header>
+  <main class="workspace">
+    <aside class="rail">
+      <div class="rail-head"><div><strong>验证轮次</strong><span id="round-count">0 个记录</span></div><button class="icon-button" id="new-round" title="建立轮次" aria-label="建立轮次">＋</button></div>
+      <div class="workbench-filters"><input id="keyword-filter" placeholder="搜索名称、项目或盲样编号"><select id="status-filter"><option value="">全部状态</option><option value="draft">草拟</option><option value="published">已发布</option><option value="awaiting_confirmation">待偏差确认</option><option value="remediation">处置中</option><option value="awaiting_review">待复核</option><option value="closed">已关闭</option></select><select id="role-filter"><option value="">全部责任角色</option><option>质量负责人</option><option>检测人员</option><option>偏差处置执行人员</option><option>技术审核员</option></select><label class="check-filter"><input id="overdue-filter" type="checkbox"> 仅逾期</label></div>
+      <div class="filter-row"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="active">进行中</button><button class="filter" data-filter="closed">已关闭</button></div>
+      <div class="round-list" id="round-list"></div>
+    </aside>
+    <section class="main-panel" id="main-panel">
+      <div class="empty-state" id="empty-state"><div class="empty-icon">PT</div><h2>选择一个能力验证轮次</h2><p>查看冻结基线、偏差处置、复测复核和完整审计记录。</p><button class="primary" id="empty-create">建立首个轮次</button></div>
+      <div id="detail" class="detail hidden">
+        <div class="detail-head">
+          <div><div class="eyebrow" id="detail-code"></div><h2 id="detail-title"></h2><div class="meta-line" id="detail-meta"></div></div>
+          <div class="status-stack"><span class="status" id="detail-status"></span><span id="revision"></span></div>
+        </div>
+        <div id="alert" class="alert hidden" role="alert"></div>
+        <div class="summary-strip" id="summary-strip"></div>
+        <div class="content-grid">
+          <div class="flow-column">
+            <section class="section"><div class="section-head"><h3>当前待办</h3><span>按职责推进</span></div><div id="todos"></div></section>
+            <section class="section"><div class="section-head"><h3>状态操作</h3><span id="operation-hint"></span></div><div id="operation"></div></section>
+            <section class="section" id="case-section"><div class="section-head"><h3>偏差处置记录</h3><span>实时汇总</span></div><div id="case-detail"></div></section>
+          </div>
+          <aside class="timeline-panel"><div class="section-head"><h3>审计时间线</h3><span>只增不改</span></div><ol class="timeline" id="timeline"></ol></aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="create-dialog">
+    <form id="create-form" class="modal-form">
+      <div class="modal-head"><div><h2>建立能力验证轮次</h2><p>发布后目标值、容差和盲样要求将被冻结。</p></div><button type="button" class="icon-button" data-close title="关闭" aria-label="关闭">×</button></div>
+      <div class="form-grid">
+        <label class="wide">轮次名称<input name="title" required placeholder="例如：2026 年水质氨氮能力验证"></label>
+        <label>检测项目<input name="analyte" required placeholder="氨氮"></label>
+        <label>盲样编号<input name="sample_code" required placeholder="PT-2026-001"></label>
+        <label>目标值<input name="target_value" required type="number" step="any"></label>
+        <label>允许偏差<input name="tolerance" required type="number" min="0" step="any"></label>
+        <label>单位<input name="unit" required placeholder="mg/L"></label>
+        <label>提交截止时间<input name="submission_deadline" required type="datetime-local"></label>
+        <label class="wide">建档人<input name="actor" required placeholder="质量负责人姓名"></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="secondary" data-close>取消</button><button class="primary" type="submit">建立草稿</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
